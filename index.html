@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Notinhas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#203a5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{color-scheme:light;--bg:#eef1f4;--card:#fff;--ink:#17212e;--mut:#5b6776;--line:#cfd6de;--ai:#203a5c;--on:#fff;--neg:#b3362b}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10161f;--card:#1a2330;--ink:#e8edf3;--mut:#9aa8b9;--line:#324052;--ai:#8fb4e3;--on:#0f1a29;--neg:#ff8c7e}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:560px;margin:auto;padding:12px 16px}
+@media(min-width:800px){main{max-width:1000px}}
+header{background:var(--ai);color:var(--on);border-radius:6px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+header label{display:flex;gap:6px;align-items:center;font-size:.85rem;border:0;padding:0}
+header input,header select{font:inherit;padding:4px 6px;border-radius:4px;border:0}
+header output{display:block;width:100%;font-size:1.3rem;font-weight:700;font-variant-numeric:tabular-nums}
+nav{position:sticky;top:env(safe-area-inset-top);z-index:3;display:flex;gap:4px;background:var(--bg);padding:8px 0}
+nav button{flex:1;margin:0;padding:8px 4px;font-size:.85rem;line-height:1.2}
+nav button:not([aria-current]){background:transparent;color:var(--ai)}
+fieldset{background:var(--card);border:0;border-top:3px solid var(--ai);border-radius:4px;margin:14px 0 0;padding:8px 12px}
+legend{font-weight:700;padding:4px 0}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px;min-width:0}
+input[type=number]{width:9.5em;text-align:right}
+input[type=text]{width:60%;text-align:left}
+button{font:inherit;font-weight:600;border:1px solid var(--ai);border-radius:4px;padding:12px;background:var(--ai);color:var(--on);width:100%;margin-top:10px;cursor:pointer;display:block;text-align:center}
+button.sec{background:transparent;color:var(--ai)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btns button{margin-top:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row button{width:auto;margin:0 0 0 4px;padding:4px 10px}
+.row button.del{color:var(--neg);border-color:var(--neg)}
+.mes{cursor:pointer}
+.nums{display:flex;justify-content:space-between;gap:8px;padding:4px 0;flex-wrap:wrap}
+.neg{color:var(--neg)}
+small{color:var(--mut)}
+#msg{color:var(--ai);font-weight:600;min-height:1.4em;margin:8px 0 0}
+#status{color:var(--mut);min-height:1.4em}
+pre{white-space:pre-wrap;font-size:12px;color:var(--mut);max-height:200px;overflow:auto}
+summary{cursor:pointer;color:var(--ai);padding:6px 0}
+</style></head>
+<body><main>
+<header>
+  <label for="mes">Mês 月 <input type="month" id="mes"></label>
+  <label for="moeda">Moeda 通貨 <select id="moeda"><option value="JPY">¥ JPY</option><option value="BRL">R$ BRL</option></select></label>
+  <output id="ttl">¥0</output>
+</header>
+
+<nav>
+  <button data-t="0" aria-current="page">INÍCIO 一覧</button>
+  <button data-t="1">FOTO 撮影</button>
+  <button data-t="2">NOTAS 明細</button>
+</nav>
+<p id="msg" role="status"></p>
+
+<section id="tab0">
+  <fieldset><legend>Total do mês <span id="lmes"></span></legend>
+    <div class="nums"><span>Notinhas 件数 <b id="qtd">0</b></span><span>Soma <b id="soma">¥0</b></span></div>
+  </fieldset>
+  <fieldset><legend>Histórico 履歴 do ano</legend><div id="hist"></div></fieldset>
+  <button class="sec" id="exp">Exportar backup</button>
+  <button class="sec" id="imp">Restaurar backup</button>
+  <input type="file" id="arq" accept=".json,application/json" hidden>
+  <p><small>Os dados ficam somente neste aparelho. Faça backup de vez em quando.</small></p>
+</section>
+
+<section id="tab1" hidden>
+  <fieldset><legend>Fotografar 撮影</legend>
+    <div class="btns"><button id="bcam">📷 Câmera</button><button class="sec" id="bgal">🖼 Galeria</button></div>
+    <input type="file" id="camera" accept="image/*" capture="environment" hidden>
+    <input type="file" id="gallery" accept="image/*" hidden>
+    <button class="sec" id="manual">✍️ Lançar sem foto 手入力</button>
+    <p id="status" role="status"></p>
+  </fieldset>
+  <fieldset id="rev" hidden><legend>Confira e salve 確認</legend>
+    <label>Data 日付 <input type="date" id="f-data"></label>
+    <label>Total 合計 <input type="number" id="f-total" step="0.01" min="0" inputmode="decimal"></label>
+    <label>Loja 店 <input type="text" id="f-loja" maxlength="60"></label>
+    <button id="salvar">Salvar 保存</button>
+    <button class="sec" id="cancelar">Cancelar 取消</button>
+    <details><summary>Texto lido pelo OCR</summary><pre id="raw"></pre></details>
+  </fieldset>
+</section>
+
+<section id="tab2" hidden>
+  <fieldset><legend id="ltit">明細</legend><div id="lista"></div><p id="tmes"></p></fieldset>
+</section>
+
+<p><small>O total é a soma das notinhas salvas. Confira os valores com a notinha original.</small></p>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="parser.js"></script>
+<script src="app.js"></script>
+</main></body></html>

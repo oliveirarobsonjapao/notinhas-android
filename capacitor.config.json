@@ -1,0 +1,6 @@
+{
+  "appId": "com.notinhas.app",
+  "appName": "Notinhas",
+  "webDir": ".",
+  "bundledWebRuntime": false
+}
